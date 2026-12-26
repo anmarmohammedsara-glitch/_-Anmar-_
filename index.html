@@ -4,353 +4,147 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>أوريوم صب — AureumSub</title>
-  <meta name="theme-color" content="#090704" />
   <style>
-    :root {
-      --bg: #090704; --card: #110d07; --card2: #1a140a;
-      --gold: #D4AF37; --gold-hi: #F5D76E; --gold-lo: #B8860B;
-      --text: #fffbeb; --muted: rgba(254, 243, 199, 0.72);
-      --border: rgba(212, 175, 55, 0.28);
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; min-height: 100vh;
-      background: radial-gradient(ellipse at top right, rgba(212,175,55,0.16), transparent 55%),
-                  radial-gradient(ellipse at bottom left, rgba(184,134,11,0.14), transparent 55%), var(--bg);
-      color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-    }
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 14px; }
-    header { position: sticky; top: 0; z-index: 40; background: rgba(9,7,4,0.92); border-bottom: 1px solid var(--border); }
-    .hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; color: #090704; background: linear-gradient(135deg, var(--gold-hi), var(--gold), var(--gold-lo)); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: rgba(212,175,55,0.12); color: var(--gold-hi); border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
-    button, select, input[type="number"], input[type="password"], textarea {
-      font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
-    }
-    button { padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-    button:active { transform: scale(0.98); }
-    .gold { background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--gold-hi)); color: #090704; border: none; font-weight: 900; }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
-    @media (min-width: 980px) { .grid { grid-template-columns: 7fr 5fr; } }
-    .card { background: rgba(17,13,7,0.94); border: 1px solid var(--border); border-radius: 22px; padding: 14px; }
-    .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-    .stage.fs { position: fixed !important; inset: 0 !important; z-index: 9999 !important; width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; border-radius: 0 !important; }
-    video { width: 100%; height: 100%; object-fit: contain; }
-    .sub-box { position: absolute; z-index: 30; transform: translate(-50%, -50%); max-width: 92%; padding: 8px 14px; border-radius: 12px; text-align: center; font-weight: 800; line-height: 1.45; cursor: grab; user-select: none; touch-action: none; }
-    .range { width: 100%; accent-color: var(--gold); margin: 8px 0; }
-    .list { max-height: 430px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
-    .item { border: 1px solid rgba(212,175,55,0.18); background: #17120a; border-radius: 14px; padding: 10px; cursor: pointer; }
-    .item.active { border-color: var(--gold-hi); background: rgba(212,175,55,0.16); }
-    textarea { width: 100%; resize: none; padding: 8px; font-size: 12px; font-weight: 700; color: var(--gold-hi); background: #0b0804; margin-top: 6px; }
-    .logs { max-height: 150px; overflow: auto; font-family: ui-monospace, monospace; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
-    .log { background: #1a140a; padding: 6px 8px; border-radius: 8px; color: var(--muted); }
-    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000; background: #1a140a; border: 1px solid var(--gold-hi); color: var(--gold-hi); padding: 8px 16px; border-radius: 14px; font-size: 12px; font-weight: 800; display: none; pointer-events: none; }
-    .panel { display: none; margin-top: 12px; }
+    body { margin: 0; background: #090704; color: #fffbeb; font-family: system-ui, Tahoma, sans-serif; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 14px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card { background: #120e08; border: 1px solid rgba(212,175,55,0.35); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
+    button, input, textarea { font: inherit; color: #fffbeb; background: #1d160c; border: 1px solid rgba(212,175,55,0.35); border-radius: 10px; padding: 9px 12px; }
+    button { cursor: pointer; font-weight: 700; touch-action: manipulation; }
+    .gold { background: #D4AF37; color: #090704; border: none; font-weight: 900; }
+    video { width: 100%; max-height: 55vh; background: #000; border-radius: 12px; display: block; }
+    .panel { display: none; margin-top: 10px; }
     .panel.open { display: block; }
-    .chunks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .ch { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: #1a140a; }
-    .ch.done { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
-    .ch.err { border-color: rgba(244,63,94,0.5); color: #fda4af; }
-    .ch.run { border-color: var(--gold-hi); color: var(--gold-hi); }
-    footer { margin-top: 24px; border-top: 1px solid var(--border); background: #090704; text-align: center; padding: 18px 12px; }
+    .log { font-family: monospace; font-size: 11px; color: #fde68a; white-space: pre-wrap; max-height: 140px; overflow: auto; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-  <input id="mediaInput" type="file" accept="video/*,audio/*" style="display:none" />
-  <input id="subInput" type="file" accept=".srt,.vtt,.txt" style="display:none" />
-
-  <header>
-    <div class="wrap hdr">
-      <div class="brand">
-        <div class="logo">A</div>
-        <div>
-          <div class="row">
-            <strong style="font-size:16px; color:var(--gold-hi);">أوريوم صب</strong>
-            <span class="pill">Anmar Mohameed</span>
-            <span id="datePill" class="pill"></span>
-          </div>
-          <div style="font-size:11px; color:var(--muted);">AureumSub • الترجمة السينمائية الملكية</div>
-        </div>
+  <div class="wrap">
+    <div class="card bar">
+      <div>
+        <strong style="color:#F5D76E; font-size:17px;">أوريوم صب</strong>
+        <span id="dateTxt" style="font-size:11px; color:#fcd34d; margin-right:8px;"></span>
       </div>
-      <div class="row">
-        <button id="btnUpload" type="button">رفع فيديو</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnUpload" type="button" class="gold">رفع فيديو</button>
         <button id="btnImport" type="button">استيراد ترجمة</button>
         <button id="btnSettings" type="button">الإعدادات</button>
       </div>
     </div>
-  </header>
 
-  <main class="wrap grid">
-    <section style="display:flex; flex-direction:column; gap:14px;">
-      <div class="card">
-        <div id="stage" class="stage">
-          <video id="video" playsinline preload="metadata"></video>
-          <div id="audioBox" style="display:none; text-align:center;">
-            <div style="font-size:36px;">♪</div>
-            <div id="audioName" style="font-size:13px; font-weight:700;"></div>
-          </div>
-          <div id="subBox" class="sub-box" style="display:none; left:50%; top:88%; font-size:22px; color:#fef08a; background:rgba(7,9,14,0.8);"></div>
-          <button id="btnExitFs" type="button" style="display:none; position:absolute; top:14px; right:14px; z-index:40; background:rgba(0,0,0,0.85);">خروج من التكبير</button>
-        </div>
+    <input id="mediaInput" type="file" accept="video/*,audio/*" style="display:none" />
+    <input id="subInput" type="file" accept=".srt,.vtt,.txt" style="display:none" />
 
-        <input id="seek" class="range" type="range" min="0" max="1" step="0.1" value="0" />
-        <div class="row" style="justify-content:space-between;">
-          <div class="row">
-            <button id="btnPlay" type="button" class="gold">تشغيل</button>
-            <button id="btnMute" type="button">صوت</button>
-            <span id="timeTxt" style="font-family:monospace; font-size:12px;">00:00 / 00:00</span>
-          </div>
-          <div class="row">
-            <button id="btnCustom" type="button">تخصيص الترجمة</button>
-            <button id="btnFs" type="button">تكبير بالعرض</button>
-          </div>
-        </div>
+    <div class="card">
+      <video id="video" controls playsinline></video>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button id="btnPlay" type="button" class="gold">تشغيل / إيقاف</button>
+        <button id="btnTranslate" type="button">بدء الترجمة</button>
+        <button id="btnExport" type="button">تصدير SRT</button>
       </div>
 
-      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
-        <div class="row" style="justify-content:space-between;">
-          <div class="row">
-            <button id="modeFusha" type="button" class="gold">فصحى دقيقة</button>
-            <button id="modeLiteral" type="button">فصحى حرفية</button>
-          </div>
-          <div class="row">
-            <select id="expMode">
-              <option value="arabic">العربية فقط</option>
-              <option value="dual">ثنائية اللغة</option>
-              <option value="original">الأصلية فقط</option>
-            </select>
-            <button type="button" data-exp="srt">SRT</button>
-            <button type="button" data-exp="vtt">VTT</button>
-            <button type="button" data-exp="txt">TXT</button>
-          </div>
-        </div>
-
-        <div class="row">
-          <button id="btnStart" type="button" class="gold" style="flex:1; padding:12px;">بدء الترجمة (التقطيع الذكي)</button>
-          <button id="btnPause" type="button" style="display:none;">إيقاف مؤقت</button>
-          <button id="btnCancel" type="button" style="display:none;">إلغاء</button>
-          <button id="btnRetry" type="button" style="display:none;">إعادة الفاشلة</button>
-        </div>
-        <div id="chunksBar" class="chunks"></div>
+      <div id="settingsPanel" class="panel">
+        <input id="apiKey" type="password" placeholder="مفتاح Gemini API (AIza...)" style="width:100%; margin-top:8px;" />
       </div>
+    </div>
 
-      <div id="customPanel" class="card panel">
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <strong style="color:var(--gold-hi); font-size:13px;">تخصيص مظهر الترجمة</strong>
-          <button id="btnResetPos" type="button">إعادة تمركز الترجمة</button>
-        </div>
-        <div style="font-size:12px;">معايرة التزامن: <span id="syncVal">0.0s</span></div>
-        <input id="syncRange" class="range" type="range" min="-2" max="2" step="0.1" value="0" />
-        <div style="font-size:12px;">حجم الخط: <span id="fontVal">22px</span></div>
-        <input id="fontRange" class="range" type="range" min="10" max="48" value="22" />
-        <div style="font-size:12px;">شفافية الخلفية: <span id="bgVal">80%</span></div>
-        <input id="bgRange" class="range" type="range" min="0" max="100" value="80" />
-        <div class="row" style="justify-content:space-between; margin-top:6px;">
-          <span style="font-size:12px;">لون النص</span>
-          <input id="colorPicker" type="color" value="#fef08a" />
-        </div>
-      </div>
-
-      <div id="settingsPanel" class="card panel">
-        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-          <strong style="color:var(--gold-hi); font-size:13px;">إعدادات Gemini والميكروفون</strong>
-          <button id="btnMic" type="button">اختبار الميكروفون</button>
-        </div>
-        <div id="micTxt" style="font-size:11px; color:var(--muted); margin-bottom:8px;">جاهز للاختبار</div>
-        <input id="apiKey" type="password" placeholder="AIza... مفتاح Gemini API" style="width:100%; padding:9px; margin-bottom:10px;" />
-        <div class="row" style="justify-content:space-between;">
-          <span style="font-size:12px;">مدة المقطع الصوتي (ثانية)</span>
-          <input id="chunkSec" type="number" min="15" max="180" value="45" style="width:90px; padding:7px;" />
-        </div>
-      </div>
-    </section>
-
-    <section style="display:flex; flex-direction:column; gap:14px;">
-      <div class="card">
-        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
-          <strong style="color:var(--gold-hi); font-size:14px;">محرر الترجمة ثنائي اللغة</strong>
-          <span id="cueCount" class="pill">0 سطر</span>
-        </div>
-        <div id="cuesList" class="list">
-          <div style="text-align:center; padding:26px; color:var(--muted); font-size:12px;">لا توجد أسطر ترجمة بعد.</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <strong style="color:var(--gold-hi); font-size:12px; display:block; margin-bottom:8px;">سجل المعالجة المباشر</strong>
-        <div id="logs" class="logs"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div id="footerDate" class="pill"></div>
-    <div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--gold-hi);">© جميع الحقوق محفوظة لـ Anmar Mohameed — AureumSub</div>
-    <div style="margin-top:4px; font-size:11px; color:var(--muted);">أوريوم صب • الترجمة السينمائية الملكية بالفصحى الدقيقة</div>
-  </footer>
+    <div class="card">
+      <div style="font-size:13px; font-weight:800; color:#F5D76E; margin-bottom:6px;">السجل</div>
+      <div id="logBox" class="log">جاهز.</div>
+    </div>
+  </div>
 
   <script>
     (function () {
-      var byId = function (id) { return document.getElementById(id); };
-      var video = byId('video');
-      var stage = byId('stage');
-      var subBox = byId('subBox');
-
-      var mediaFile = null, mediaUrl = '', cues = [], chunks = [], mode = 'fusha';
-      var syncOffset = 0, fontSize = 22, bgOpacity = 80, fontColor = '#fef08a';
-      var pos = { x: 50, y: 88 }, activeCueId = null;
-      var isProcessing = false, isPaused = false, isCancelled = false;
-      var MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (regs) {
-          regs.forEach(function (r) { r.unregister().catch(function () {}); });
-        }).catch(function () {});
-      }
-
-      function toast(msg) {
-        var el = byId('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.style.display = 'block';
-        clearTimeout(toast._t);
-        toast._t = setTimeout(function () { el.style.display = 'none'; }, 3000);
-      }
-
+      function $(id) { return document.getElementById(id); }
       function log(msg) {
-        var logs = byId('logs');
-        if (!logs) return;
-        var d = document.createElement('div');
-        d.className = 'log';
-        d.textContent = '[' + new Date().toLocaleTimeString('ar-IQ', { hour12: false }) + '] ' + msg;
-        logs.prepend(d);
+        var box = $('logBox');
+        if (box) box.textContent = msg + '\n' + box.textContent;
       }
-
-      window.addEventListener('error', function (e) { log('ERROR: ' + (e.message || 'خطأ')); });
-
-      var dateStr = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      }).format(new Date());
-      byId('datePill').textContent = dateStr;
-      byId('footerDate').textContent = dateStr;
+      window.onerror = function (m, s, l) { log('ERR: ' + m + ' @' + l); };
 
       try {
-        byId('apiKey').value = localStorage.getItem('cinesub_api_key') || '';
-        var savedFont = Number(localStorage.getItem('cinesub_font_size') || '22');
-        if (savedFont >= 10 && savedFont <= 48) { fontSize = savedFont; byId('fontRange').value = savedFont; byId('fontVal').textContent = savedFont + 'px'; }
-        var savedSync = Number(localStorage.getItem('cinesub_sync_offset') || '0');
-        if (isFinite(savedSync)) { syncOffset = savedSync; byId('syncRange').value = savedSync; byId('syncVal').textContent = savedSync.toFixed(1) + 's'; }
-        var savedPos = JSON.parse(localStorage.getItem('cinesub_subtitle_pos') || 'null');
-        if (savedPos && isFinite(savedPos.x) && isFinite(savedPos.y)) pos = savedPos;
+        $('dateTxt').textContent = new Date().toISOString().slice(0, 10);
       } catch (_) {}
 
-      function applyStyle() {
-        subBox.style.left = pos.x + '%';
-        subBox.style.top = pos.y + '%';
-        subBox.style.fontSize = fontSize + 'px';
-        subBox.style.color = fontColor;
-        subBox.style.backgroundColor = 'rgba(7,9,14,' + (bgOpacity / 100) + ')';
-      }
-      applyStyle();
+      var file = null, cues = [];
+      try { $('apiKey').value = localStorage.getItem('aureum_key') || ''; } catch (_) {}
 
-      function fmtClock(sec) {
-        var t = Math.max(0, Math.floor(Number(sec) || 0));
-        var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
-        return h ? [h, m, s].map(function (n) { return String(n).padStart(2, '0'); }).join(':') : [m, s].map(function (n) { return String(n).padStart(2, '0'); }).join(':');
-      }
+      $('btnUpload').addEventListener('click', function () {
+        log('فتح اختيار الملف...');
+        $('mediaInput').click();
+      });
 
-      function fmtSrt(sec) {
-        var ms = Math.max(0, Math.round((Number(sec) || 0) * 1000));
-        var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
-        return [h, m, s].map(function (n) { return String(n).padStart(2, '0'); }).join(':') + ',' + String(ms % 1000).padStart(3, '0');
-      }
+      $('btnImport').addEventListener('click', function () {
+        $('subInput').click();
+      });
 
-      function renderChunks() {
-        var bar = byId('chunksBar');
-        bar.innerHTML = '';
-        chunks.forEach(function (ch) {
-          var s = document.createElement('span');
-          s.className = 'ch ' + (ch.status === 'done' ? 'done' : ch.status === 'error' ? 'err' : ch.status === 'processing' ? 'run' : '');
-          s.textContent = '#' + (ch.index + 1);
-          bar.appendChild(s);
-        });
-        var errCount = chunks.filter(function (c) { return c.status === 'error'; }).length;
-        byId('btnRetry').style.display = (!isProcessing && errCount > 0) ? 'inline-block' : 'none';
-      }
+      $('btnSettings').addEventListener('click', function () {
+        $('settingsPanel').classList.toggle('open');
+        log('تبديل الإعدادات');
+      });
 
-      function renderCues() {
-        byId('cueCount').textContent = cues.length + ' سطر';
-        var list = byId('cuesList');
-        list.innerHTML = '';
-        if (!cues.length) {
-          list.innerHTML = '<div style="text-align:center; padding:26px; color:var(--muted); font-size:12px;">لا توجد أسطر ترجمة بعد.</div>';
-          return;
-        }
-        cues.forEach(function (c, i) {
-          var item = document.createElement('div');
-          item.className = 'item' + (c.id === activeCueId ? ' active' : '');
-          item.onclick = function () { video.currentTime = c.start; video.play().catch(function () {}); };
-          item.innerHTML = '<div style="font-family:monospace; font-size:11px; color:var(--muted);">' + fmtClock(c.start) + ' → ' + fmtClock(c.end) + '</div>' +
-            (c.originalText ? '<div dir="ltr" style="font-size:12px; color:var(--muted); margin-top:4px;">' + c.originalText + '</div>' : '');
-          var ta = document.createElement('textarea');
-          ta.rows = 2; ta.value = c.arabicText || '';
-          ta.onclick = function (e) { e.stopPropagation(); };
-          ta.oninput = function (e) { cues[i].arabicText = e.target.value; };
-          item.appendChild(ta);
-          list.appendChild(item);
-        });
-      }
+      $('apiKey').addEventListener('input', function (e) {
+        try { localStorage.setItem('aureum_key', e.target.value.trim()); } catch (_) {}
+      });
 
-      byId('btnUpload').onclick = function () { byId('mediaInput').click(); };
-      byId('btnImport').onclick = function () { byId('subInput').click(); };
-      byId('btnSettings').onclick = function () { byId('settingsPanel').classList.toggle('open'); byId('customPanel').classList.remove('open'); };
-      byId('btnCustom').onclick = function () { byId('customPanel').classList.toggle('open'); byId('settingsPanel').classList.remove('open'); };
+      $('mediaInput').addEventListener('change', function (e) {
+        file = e.target.files && e.target.files[0];
+        if (!file) return;
+        $('video').src = URL.createObjectURL(file);
+        log('تم تحميل: ' + file.name);
+      });
 
-      byId('apiKey').oninput = function (e) { try { localStorage.setItem('cinesub_api_key', e.target.value.trim()); } catch (_) {} };
-
-      byId('mediaInput').onchange = function (e) {
+      $('subInput').addEventListener('change', function (e) {
         var f = e.target.files && e.target.files[0];
         if (!f) return;
-        mediaFile = f; chunks = []; cues = []; renderChunks(); renderCues();
-        if (mediaUrl) URL.revokeObjectURL(mediaUrl);
-        mediaUrl = URL.createObjectURL(f);
-        var isAudio = (f.type || '').indexOf('audio/') === 0 || /\.(mp3|wav|m4a|aac|ogg)$/i.test(f.name);
-        video.style.display = isAudio ? 'none' : 'block';
-        byId('audioBox').style.display = isAudio ? 'block' : 'none';
-        byId('audioName').textContent = f.name;
-        video.src = mediaUrl;
-        log('تم تحميل الملف: ' + f.name);
-        toast('تم تحميل الملف');
-      };
+        f.text().then(function (t) {
+          cues = [{ start: 0, end: 5, text: t.slice(0, 300) }];
+          log('تم استيراد: ' + f.name);
+        });
+      });
 
-      byId('subInput').onchange = function (e) {
-        var f = e.target.files && e.target.files[0];
-        if (!f) return;
-        f.text().then(function (txt) {
-          var blocks = txt.replace(/\r/g, '').split(/\n\n+/);
-          var parsed = [];
-          blocks.forEach(function (b, idx) {
-            var lines = b.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-            var tl = lines.find(function (l) { return l.indexOf('-->') > -1; });
-            if (!tl) return;
-            var parts = tl.split('-->');
-            var toSec = function (s) {
-              var p = s.trim().replace(',', '.').split(':').map(Number);
-              return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1];
-            };
-            parsed.push({ id: 'imp-' + idx, start: toSec(parts[0]), end: toSec(parts[1]), originalText: '', arabicText: lines.slice(lines.indexOf(tl) + 1).join('\n') });
+      $('btnPlay').addEventListener('click', function () {
+        var v = $('video');
+        if (!v.src) return log('ارفع فيديو أولاً');
+        if (v.paused) v.play().catch(function (e) { log('Play err: ' + e.message); });
+        else v.pause();
+      });
+
+      $('btnTranslate').addEventListener('click', function () {
+        var key = ($('apiKey').value || '').trim();
+        if (!file) return log('ارفع فيديو أولاً');
+        if (!key) { $('settingsPanel').classList.add('open'); return log('أدخل مفتاح Gemini API'); }
+        log('جاري الإرسال إلى Gemini...');
+        file.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf), bin = '';
+          for (var i = 0; i < bytes.length; i += 0x8000) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+          }
+          return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ inline_data: { mime_type: file.type || 'video/mp4', data: btoa(bin) } }, { text: 'فرّغ وترجم إلى العربية الفصحى.' }] }]
+            })
           });
-          cues = parsed; renderCues(); toast('تم استيراد ' + cues.length + ' سطر');
-        });
-      };
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          var txt = (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || 'لا رد';
+          cues = [{ start: 0, end: 10, text: txt }];
+          log('تمت الترجمة: ' + txt.slice(0, 120));
+        }).catch(function (e) { log('فشل: ' + e.message); });
+      });
 
-      byId('btnPlay').onclick = function () {
-        if (!video.src) return toast('ارفع ملفاً أولاً');
-        if (video.paused) video.play().catch(function () {}); else video.pause();
-      };
-      video.onplay = function () { byId('btnPlay').textContent = 'إيقاف مؤقت'; };
-      video.onpause = function () { byId('btnPlay').textContent = 'تشغيل'; };
-      byId('btnMute').onclick = function () { v
+      $('btnExport').addEventListener('click', function () {
+        if (!cues.length) return log('لا توجد ترجمة للتصدير');
+        var srt = cues.map(function (c, i) { return (i + 1) + '\n00:00:00,000 --> 00:00:10,000\n' + c.text; }).join('\n\n');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([srt], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'aureumsub.srt';
+        a.click();
+      });
+    })();
+  </script>
+</body>
+</html>
