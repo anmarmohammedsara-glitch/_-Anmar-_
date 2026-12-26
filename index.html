@@ -2,147 +2,83 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>أوريوم صب — AureumSub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AureumSub v2</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: #090704; color: #fffbeb; font-family: system-ui, Tahoma, sans-serif; }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 14px; }
-    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .card { background: #120e08; border: 1px solid rgba(212,175,55,0.35); border-radius: 18px; padding: 14px; margin-bottom: 14px; }
-    button, input, textarea { font: inherit; color: #fffbeb; background: #1d160c; border: 1px solid rgba(212,175,55,0.35); border-radius: 10px; padding: 9px 12px; }
-    button { cursor: pointer; font-weight: 700; touch-action: manipulation; }
-    .gold { background: #D4AF37; color: #090704; border: none; font-weight: 900; }
-    video { width: 100%; max-height: 55vh; background: #000; border-radius: 12px; display: block; }
-    .panel { display: none; margin-top: 10px; }
-    .panel.open { display: block; }
-    .log { font-family: monospace; font-size: 11px; color: #fde68a; white-space: pre-wrap; max-height: 140px; overflow: auto; }
+    body { margin: 0; font-family: system-ui, Tahoma, sans-serif; background: #090704; color: #fffbeb; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card { background: #130f08; border: 1px solid rgba(212,175,55,0.35); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    button { background: #d4af37; color: #090704; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 800; cursor: pointer; }
+    .ghost { background: #1f180d; color: #fef3c7; border: 1px solid rgba(212,175,55,0.3); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    video { width: 100%; max-height: 55vh; background: #000; border-radius: 12px; margin-top: 10px; }
+    pre { background: #0b0804; padding: 10px; border-radius: 10px; font-size: 12px; overflow: auto; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="card bar">
-      <div>
-        <strong style="color:#F5D76E; font-size:17px;">أوريوم صب</strong>
-        <span id="dateTxt" style="font-size:11px; color:#fcd34d; margin-right:8px;"></span>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="btnUpload" type="button" class="gold">رفع فيديو</button>
-        <button id="btnImport" type="button">استيراد ترجمة</button>
-        <button id="btnSettings" type="button">الإعدادات</button>
+    <div class="card row" style="justify-content:space-between;">
+      <strong>AureumSub — بداية نظيفة</strong>
+      <div class="row">
+        <button id="pickVideo" type="button">رفع فيديو</button>
+        <button id="toggleKey" type="button" class="ghost">مفتاح API</button>
       </div>
     </div>
 
-    <input id="mediaInput" type="file" accept="video/*,audio/*" style="display:none" />
-    <input id="subInput" type="file" accept=".srt,.vtt,.txt" style="display:none" />
+    <input id="fileInput" type="file" accept="video/*,audio/*" hidden />
 
-    <div class="card">
-      <video id="video" controls playsinline></video>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-        <button id="btnPlay" type="button" class="gold">تشغيل / إيقاف</button>
-        <button id="btnTranslate" type="button">بدء الترجمة</button>
-        <button id="btnExport" type="button">تصدير SRT</button>
-      </div>
-
-      <div id="settingsPanel" class="panel">
-        <input id="apiKey" type="password" placeholder="مفتاح Gemini API (AIza...)" style="width:100%; margin-top:8px;" />
-      </div>
+    <div id="keyBox" class="card" style="display:none;">
+      <input id="apiKey" type="password" placeholder="الصق مفتاح Gemini API هنا" style="width:100%; padding:10px; border-radius:10px; border:1px solid rgba(212,175,55,0.35); background:#0b0804; color:#fff;" />
     </div>
 
     <div class="card">
-      <div style="font-size:13px; font-weight:800; color:#F5D76E; margin-bottom:6px;">السجل</div>
-      <div id="logBox" class="log">جاهز.</div>
+      <div class="row">
+        <button id="btnTranslate" type="button">اختبار الترجمة</button>
+        <button id="btnExport" type="button" class="ghost">تصدير SRT</button>
+      </div>
+      <video id="player" controls playsinline></video>
+    </div>
+
+    <div class="card">
+      <strong>السجل</strong>
+      <pre id="log">جاهز.</pre>
     </div>
   </div>
 
   <script>
     (function () {
-      function $(id) { return document.getElementById(id); }
-      function log(msg) {
-        var box = $('logBox');
-        if (box) box.textContent = msg + '\n' + box.textContent;
-      }
-      window.onerror = function (m, s, l) { log('ERR: ' + m + ' @' + l); };
+      const $ = (id) => document.getElementById(id);
+      const log = (msg) => { $('log').textContent = msg + '\n' + $('log').textContent; };
+      let file = null, srtText = '';
 
-      try {
-        $('dateTxt').textContent = new Date().toISOString().slice(0, 10);
-      } catch (_) {}
+      try { $('apiKey').value = localStorage.getItem('aureum_v2_key') || ''; } catch (_) {}
 
-      var file = null, cues = [];
-      try { $('apiKey').value = localStorage.getItem('aureum_key') || ''; } catch (_) {}
-
-      $('btnUpload').addEventListener('click', function () {
-        log('فتح اختيار الملف...');
-        $('mediaInput').click();
+      $('pickVideo').addEventListener('click', () => $('fileInput').click());
+      $('toggleKey').addEventListener('click', () => {
+        const el = $('keyBox');
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
       });
-
-      $('btnImport').addEventListener('click', function () {
-        $('subInput').click();
+      $('apiKey').addEventListener('input', (e) => {
+        try { localStorage.setItem('aureum_v2_key', e.target.value.trim()); } catch (_) {}
       });
-
-      $('btnSettings').addEventListener('click', function () {
-        $('settingsPanel').classList.toggle('open');
-        log('تبديل الإعدادات');
-      });
-
-      $('apiKey').addEventListener('input', function (e) {
-        try { localStorage.setItem('aureum_key', e.target.value.trim()); } catch (_) {}
-      });
-
-      $('mediaInput').addEventListener('change', function (e) {
+      $('fileInput').addEventListener('change', (e) => {
         file = e.target.files && e.target.files[0];
         if (!file) return;
-        $('video').src = URL.createObjectURL(file);
+        $('player').src = URL.createObjectURL(file);
         log('تم تحميل: ' + file.name);
       });
-
-      $('subInput').addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0];
-        if (!f) return;
-        f.text().then(function (t) {
-          cues = [{ start: 0, end: 5, text: t.slice(0, 300) }];
-          log('تم استيراد: ' + f.name);
-        });
-      });
-
-      $('btnPlay').addEventListener('click', function () {
-        var v = $('video');
-        if (!v.src) return log('ارفع فيديو أولاً');
-        if (v.paused) v.play().catch(function (e) { log('Play err: ' + e.message); });
-        else v.pause();
-      });
-
-      $('btnTranslate').addEventListener('click', function () {
-        var key = ($('apiKey').value || '').trim();
-        if (!file) return log('ارفع فيديو أولاً');
-        if (!key) { $('settingsPanel').classList.add('open'); return log('أدخل مفتاح Gemini API'); }
-        log('جاري الإرسال إلى Gemini...');
-        file.arrayBuffer().then(function (buf) {
-          var bytes = new Uint8Array(buf), bin = '';
-          for (var i = 0; i < bytes.length; i += 0x8000) {
-            bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-          }
-          return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ inline_data: { mime_type: file.type || 'video/mp4', data: btoa(bin) } }, { text: 'فرّغ وترجم إلى العربية الفصحى.' }] }]
-            })
-          });
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          var txt = (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || 'لا رد';
-          cues = [{ start: 0, end: 10, text: txt }];
-          log('تمت الترجمة: ' + txt.slice(0, 120));
-        }).catch(function (e) { log('فشل: ' + e.message); });
-      });
-
-      $('btnExport').addEventListener('click', function () {
-        if (!cues.length) return log('لا توجد ترجمة للتصدير');
-        var srt = cues.map(function (c, i) { return (i + 1) + '\n00:00:00,000 --> 00:00:10,000\n' + c.text; }).join('\n\n');
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([srt], { type: 'text/plain;charset=utf-8' }));
-        a.download = 'aureumsub.srt';
+      $('btnExport').addEventListener('click', () => {
+        if (!srtText) return log('لا يوجد نص للتصدير بعد.');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([srtText], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'subtitles.srt';
         a.click();
+      });
+      $('btnTranslate').addEventListener('click', () => {
+        const key = $('apiKey').value.trim();
+        if (!file) return log('ارفع ملفاً أولاً.');
+        if (!key) return log('أدخل مفتاح API أولاً.');
+        log('الأساس جاهز — الخطوة القادمة ربط التقطيع الصوتي وطلب Gemini.');
       });
     })();
   </script>
