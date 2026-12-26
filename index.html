@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أوريوم صب — AureumSub</title>
+  <meta name="theme-color" content="#090704" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #090704; --panel: #120e08; --panel-2: #1a140b;
+      --gold: #D4AF37; --gold-hi: #F5D76E; --gold-lo: #B8860B;
+      --text: #fffbeb; --muted: rgba(254, 243, 199, 0.72);
+      --border: rgba(212, 175, 55, 0.28);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: radial-gradient(ellipse at top right, rgba(212,175,55,0.18), transparent 55%),
+                  radial-gradient(ellipse at bottom left, rgba(184,134,11,0.14), transparent 55%), var(--bg);
+      color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 14px; }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(9,7,4,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .header-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #090704; background: linear-gradient(135deg, var(--gold-hi), var(--gold), var(--gold-lo)); }
+    h1 { margin: 0; font-size: 17px; font-weight: 900; color: var(--gold-hi); }
+    .sub { font-size: 11px; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: rgba(212,175,55,0.12); color: var(--gold-hi); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input[type="number"], input[type="password"], input[type="url"], textarea {
+      font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+    }
+    button { padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    button:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--gold-hi)); color: #090704; border: none; font-weight: 900; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
+    @media (min-width: 960px) { .grid { grid-template-columns: 7fr 5fr; } }
+    .card { background: rgba(18,14,8,0.92); border: 1px solid var(--border); border-radius: 22px; padding: 14px; }
+    .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .stage.fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; border-radius: 0 !important; }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    .cue-box { position: absolute; z-index: 20; transform: translate(-50%, -50%); max-width: 92%; padding: 8px 14px; border-radius: 12px; text-align: center; font-weight: 800; line-height: 1.45; cursor: grab; user-select: none; touch-action: none; }
+    .range { width: 100%; accent-color: var(--gold); margin: 10px 0; }
+    .cues-list { max-height: 430px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+    .cue-item { border: 1px solid rgba(212,175,55,0.18); background: #17120a; border-radius: 14px; padding: 10px; cursor: pointer; }
+    .cue-item.active { border-color: var(--gold-hi); background: rgba(212,175,55,0.16); }
+    textarea { width: 100%; resize: none; padding: 8px; font-size: 12px; font-weight: 700; color: var(--gold-hi); background: #0b0804; margin-top: 6px; }
+    .logs { max-height: 150px; overflow: auto; font-family: ui-monospace, monospace; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+    .log { background: #1a140a; padding: 6px 8px; border-radius: 8px; color: var(--muted); }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000; background: #1a140b; border: 1px solid var(--gold-hi); color: var(--gold-hi); padding: 8px 16px; border-radius: 14px; font-size: 12px; font-weight: 800; display: none; pointer-events: none; }
+    footer { margin-top: 28px; border-top: 1px solid var(--border); background: rgba(9,7,4,0.95); text-align: center; padding: 18px 12px; }
+    .panel-box { margin-top: 12px; display: none; }
+    .panel-box.open { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <input id="mediaInput" type="file" accept="*/*" style="display:none" />
+  <input id="subInput" type="file" accept=".srt,.vtt,.txt,*/*" style="display:none" />
+
+  <header>
+    <div class="wrap header-in">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div class="row">
+            <h1>أوريوم صب</h1>
+            <span class="pill">Anmar Mohameed</span>
+            <span id="datePill" class="pill"></span>
+          </div>
+          <div class="sub">AureumSub • تطبيق ويب مستقل (PWA)</div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnUpload" type="button">رفع فيديو</button>
+        <button id="btnImport" type="button">استيراد ترجمة</button>
+        <button id="btnSettings" type="button">الإعدادات</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div id="stage" class="stage">
+          <video id="video" playsinline></video>
+          <div id="audioPlaceholder" style="display:none; text-align:center;">
+            <div style="font-size:36px;">♪</div>
+            <div id="audioName" style="font-size:13px; font-weight:700;"></div>
+          </div>
+          <div id="cueOverlay" class="cue-box" style="display:none; left:50%; top:88%; font-size:22px; color:#fef08a; background:rgba(7,9,14,0.8);"></div>
+          <button id="btnExitFs" type="button" style="display:none; position:absolute; top:14px; right:14px; z-index:30; background:rgba(0,0,0,0.85);">خروج من التكبير</button>
+        </div>
+
+        <input id="seek" class="range" type="range" min="0" max="1" step="0.1" value="0" />
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button id="btnPlay" type="button" class="btn-gold">تشغيل</button>
+            <button id="btnMute" type="button">صوت</button>
+            <span id="timeLabel" style="font-family:monospace; font-size:12px;">00:00 / 00:00</span>
+          </div>
+          <div class="row">
+            <button id="btnCustom" type="button">تخصيص الترجمة</button>
+            <button id="btnFs" type="button">تكبير بالعرض</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button id="modeFusha" type="button" class="btn-gold">فصحى دقيقة</button>
+            <button id="modeLiteral" type="button">فصحى حرفية</button>
+          </div>
+          <div class="row">
+            <select id="exportMode">
+              <option value="arabic">العربية فقط</option>
+              <option value="dual">ثنائية اللغة</option>
+              <option value="original">الأصلية فقط</option>
+            </select>
+            <button type="button" data-exp="srt">SRT</button>
+            <button type="button" data-exp="vtt">VTT</button>
+            <button type="button" data-exp="txt">TXT</button>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnTranslate" type="button" class="btn-gold" style="flex:1; padding:12px;">بدء الترجمة (gemini-2.5-flash)</button>
+          <button id="btnStop" type="button" style="display:none;">إيقاف</button>
+        </div>
+        <div id="chunkBar" class="sub"></div>
+      </div>
+
+      <div id="customPanel" class="card panel-box">
+        <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+          <strong style="color:var(--gold-hi); font-size:13px;">تخصيص مظهر الترجمة</strong>
+          <button id="btnResetPos" type="button">إعادة تمركز الترجمة</button>
+        </div>
+        <div class="sub">معايرة التزامن: <span id="syncVal">0.0s</span></div>
+        <input id="syncRange" class="range" type="range" min="-2" max="2" step="0.1" value="0" />
+        <div class="sub">حجم الخط: <span id="fontVal">22px</span></div>
+        <input id="fontRange" class="range" type="range" min="12" max="48" value="22" />
+        <div class="sub">شفافية الخلفية: <span id="bgVal">80%</span></div>
+        <input id="bgRange" class="range" type="range" min="0" max="100" value="80" />
+        <div class="row" style="justify-content:space-between; margin-top:6px;">
+          <span class="sub">لون النص</span>
+          <input id="colorPicker" type="color" value="#fef08a" />
+        </div>
+      </div>
+
+      <div id="settingsPanel" class="card panel-box">
+        <strong style="color:var(--gold-hi); font-size:13px; display:block; margin-bottom:8px;">إعدادات Gemini</strong>
+        <div class="sub" style="margin-bottom:4px;">نموذج Gemini</div>
+        <select id="modelSelect" style="width:100%; padding:9px; margin-bottom:10px;">
+          <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (سريع واقتصادي)</option>
+          <option value="gemini-2.5-pro">Gemini 2.5 Pro (أدق للنصوص الطويلة)</option>
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+        </select>
+        <div class="sub" style="margin-bottom:4px;">رابط وسيط Worker (اختياري)</div>
+        <input id="proxyUrl" type="url" placeholder="https://your-worker.workers.dev/api/translate" style="width:100%; padding:9px; margin-bottom:10px;" />
+        <div class="sub" style="margin-bottom:4px;">مفتاح Gemini API (يُحفظ محلياً في جهازك)</div>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." style="width:100%; padding:9px; margin-bottom:10px;" />
+        <div class="row" style="justify-content:space-between;">
+          <span class="sub">مدة المقطع الصوتي (ثانية)</span>
+          <input id="chunkSec" type="number" min="15" max="180" value="45" style="width:90px; padding:7px;" />
+        </div>
+      </div>
+    </section>
+
+    <section style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <strong style="color:var(--gold-hi); font-size:14px;">محرر الترجمة ثنائي اللغة</strong>
+          <span id="cueCount" class="pill">0 سطر</span>
+        </div>
+        <div id="cuesList" class="cues-list">
+          <div class="sub" style="text-align:center; padding:26px;">لا توجد أسطر ترجمة بعد.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong style="color:var(--gold-hi); font-size:12px; display:block; margin-bottom:8px;">سجل المعالجة المباشر</strong>
+        <div id="logs" class="logs"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="footerDate" class="pill"></div>
+    <div style="margin-top:8px; font-size:13px; font-weight:800; color:var(--gold-hi);">© جميع الحقوق محفوظة لـ Anmar Mohameed — AureumSub</div>
+    <div class="sub" style="margin-top:4px;">أوريوم صب • الترجمة السينمائية الملكية بالفصحى الدقيقة</div>
+  </footer>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const video = $('video');
+      const stage = $('stage');
+      const overlay = $('cueOverlay');
+
+      let mediaFile = null, mediaUrl = '', cues = [], mode = 'fusha', syncOffset = 0, cancelled = false;
+      let pos = { x: 50, y: 88 }, fontSize = 22, bgOpacity = 80, fontColor = '#fef08a';
+
+      function toast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      }
+
+      function log(msg) {
+        const logs = $('logs');
+        if (!logs) return;
+        const stamp = new Date().toLocaleTimeString('ar-IQ', { hour12: false });
+        const div = document.createElement('div');
+        div.className = 'log';
+        div.textContent = '[' + stamp + '] ' + msg;
+        logs.prepend(div);
+      }
+
+      window.addEventListener('error', (e) => log('JS ERROR: ' + e.message + ' @ ' + e.lineno));
+
+      const dateStr = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(new Date());
+      if ($('datePill')) $('datePill').textContent = dateStr;
+      if ($('footerDate')) $('footerDate').textContent = dateStr;
+
+      const fmtClock = (sec) => {
+        const t = Math.max(0, Math.floor(Number(sec) || 0));
+        const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+        return h ? [h, m, s].map(n => String(n).padStart(2, '0')).join(':') : [m, s].map(n => String(n).padStart(2, '0')).join(':');
+      };
+
+      const fmtSrt = (sec) => {
+        const ms = Math.max(0, Math.round((Number(sec) || 0) * 1000));
+        const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
+        return [h, m, s].map(n => String(n).padStart(2, '0')).join(':') + ',' + String(ms % 1000).padStart(3, '0');
+      };
+
+      function syncTranslateButtonLabel() {
+        const sel = $('modelSelect'), btn = $('btnTranslate'), stop = $('btnStop');
+        if (sel && btn && (!stop || stop.style.display === 'none')) {
+          btn.textContent = 'بدء الترجمة (' + sel.value + ')';
+        }
+      }
+
+      try {
+        if ($('apiKeyInput')) $('apiKeyInput').value = localStorage.getItem('aureum_key') || '';
+        if ($('proxyUrl')) $('proxyUrl').value = localStorage.getItem('aureum_proxy') || '';
+        const savedModel = localStorage.getItem('aureum_model') || 'gemini-2.5-flash';
+        if ($('modelSelect') && $('modelSelect').querySelector('option[value="' + savedModel + '"]')) {
+          $('modelSelect').value = savedModel;
+        }
+        syncTranslateButtonLabel();
+      } catch (_) {}
+
+      $('modelSelect')?.addEventListener('change', (e) => {
+        try { localStorage.setItem('aureum_model', e.target.value); } catch (_) {}
+        syncTranslateButtonLabel();
+      });
+      $('proxyUrl')?.addEventListener('input', (e) => {
+        try { localStorage.setItem('aureum_proxy', e.target.value.trim()); } catch (_) {}
+      });
+      $('apiKeyInput')?.addEventListener('input', (e) => {
+        try { localStorage.setItem('aureum_key', e.target.value.trim()); } catch (_) {}
+      });
+
+      function applyCueStyle() {
+        if (!overlay) return;
+        overlay.style.left = pos.x + '%';
+        overlay.style.top = pos.y + '%';
+        overlay.style.fontSize = fontSize + 'px';
+        overlay.style.color = fontColor;
+        overlay.style.backgroundColor = 'rgba(7,9,14,' + (bgOpacity / 100) + ')';
+      }
+
+      function renderCues() {
+        if ($('cueCount')) $('cueCount').textContent = cues.length + ' سطر';
+        const list = $('cuesList');
+        if (!list) return;
+        list.innerHTML = '';
+        if (!cues.length) {
+          list.innerHTML = '<div class="sub" style="text-align:center; padding:26px;">لا توجد أسطر ترجمة بعد.</div>';
+          return;
+        }
+        cues.forEach((c, i) => {
+          const item = document.createElement('div');
+          item.className = 'cue-item';
+          item.dataset.id = c.id;
+          item.onclick = () => { if (video) { video.currentTime = c.start; video.play().catch(() => {}); } };
+          item.innerHTML =
+            '<div style="font-family:monospace; font-size:11px; color:var(--muted);">' + fmtClock(c.start) + ' → ' + fmtClock(c.end) + '</div>' +
+            (c.originalText ? '<div dir="ltr" style="font-size:12px; color:var(--muted); margin-top:4px;">' + c.originalText + '</div>' : '');
+          const ta = document.createElement('textarea');
+          ta.rows = 2; ta.value = c.arabicText || '';
+          ta.onclick = (ev) => ev.stopPropagation();
+          ta.oninput = (ev) => { cues[i].arabicText = ev.target.value; };
+          item.appendChild(ta);
+          list.appendChild(item);
+        });
+      }
+
+      $('btnUpload')?.addEventListener('click', () => $('mediaInput')?.click());
+      $('btnImport')?.addEventListener('click', () => $('subInput')?.click());
+      $('btnSettings')?.addEventListener('click', () => {
+        $('settingsPanel')?.classList.toggle('open');
+        $('customPanel')?.classList.remove('open');
+      });
+      $('btnCustom')?.addEventListener('click', () => {
+        $('customPanel')?.classList.toggle('open');
+        $('settingsPanel')?.classList.remove('open');
+      });
+
+      $('mediaInput')?.addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        mediaFile = f;
+        if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+        mediaUrl = URL.createObjectURL(f);
+        const isAudio = (f.type || '').startsWith('audio/');
+        if (video) {
+          video.style.display = isAudio ? 'none' : 'block';
+          video.src = mediaUrl;
+        }
+        if ($('audioPlaceholder')) $('audioPlaceholder').style.display = isAudio ? 'block' : 'none';
+        if ($('audioName')) $('audioName').textContent = f.name;
+        log('تم تحميل الملف: ' + f.name);
+        toast('تم تحميل الملف');
+      });
+
+      $('subInput')?.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const txt = await f.text();
+        const blocks = txt.replace(/\r/g, '').split(/\n\n+/);
+        const parsed = [];
+        for (const b of blocks) {
+          const lines = b.split('\n').map(s => s.trim()).filter(Boolean);
+          const timeLine = lines.find(l => l.includes('-->'));
+          if (!timeLine) continue;
+          const [a, bTime] = timeLine.split('-->');
+          const toSec = (s) => {
+            const p = s.trim().replace(',', '.').split(':').map(Number);
+            return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1];
+          };
+          const textLines = lines.slice(lines.indexOf(timeLine) + 1);
+          parsed.push({ id: parsed.length + 1, start: toSec(a), end: toSec(bTime), originalText: '', arabicText: textLines.join('\n') });
+        }
+        cues = parsed;
+        renderCues();
+        toast('تم استيراد ' + cues.length + ' سطر');
+      });
+
+      $('btnPlay')?.addEventListener('click', () => {
+        if (!video || !video.src) return toast('ارفع ملفاً أولاً');
+        if (video.paused) video.play().catch(() => {});
+        else video.pause();
+      });
+      video?.addEventListener('play', () => { if ($('btnPlay')) $('btnPlay').textContent = 'إيقاف مؤقت'; });
+      video?.addEventListener('pause', () => { if ($('btnPlay')) $('btnPlay').textContent = 'تشغيل'; });
+      $('btnMute')?.addEventListener('click', () => {
+        if (!video) return;
+        video.muted = !video.muted;
+        $('btnMute').textContent = video.muted ? 'مكتوم' : 'صوت';
+      });
+      video?.addEventListener('timeupdate', () => {
+        const cur = video.currentTime || 0, dur = video.duration || 0;
+        if ($('seek') && dur > 0) { $('seek').max = dur; $('seek').value = cur; }
+        if ($('timeLabel')) $('timeLabel').textContent = fmtClock(cur) + ' / ' + fmtClock(dur);
+       
