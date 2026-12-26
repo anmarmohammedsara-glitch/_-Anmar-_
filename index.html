@@ -8,81 +8,40 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #090704;
-      --panel: #120e08;
-      --panel-2: #1a140b;
-      --gold: #D4AF37;
-      --gold-hi: #F5D76E;
-      --gold-lo: #B8860B;
-      --text: #fffbeb;
-      --muted: rgba(254, 243, 199, 0.72);
+      --bg: #090704; --panel: #120e08; --panel-2: #1a140b;
+      --gold: #D4AF37; --gold-hi: #F5D76E; --gold-lo: #B8860B;
+      --text: #fffbeb; --muted: rgba(254, 243, 199, 0.72);
       --border: rgba(212, 175, 55, 0.28);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; min-height: 100vh;
-      background:
-        radial-gradient(ellipse at top right, rgba(212,175,55,0.18), transparent 55%),
-        radial-gradient(ellipse at bottom left, rgba(184,134,11,0.14), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(ellipse at top right, rgba(212,175,55,0.18), transparent 55%),
+                  radial-gradient(ellipse at bottom left, rgba(184,134,11,0.14), transparent 55%), var(--bg);
+      color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     }
     .wrap { max-width: 1200px; margin: 0 auto; padding: 14px; }
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(9,7,4,0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
+    header { position: sticky; top: 0; z-index: 40; background: rgba(9,7,4,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
     .header-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 42px; height: 42px; border-radius: 14px;
-      display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #090704;
-      background: linear-gradient(135deg, var(--gold-hi), var(--gold), var(--gold-lo));
-      box-shadow: 0 0 20px rgba(212,175,55,0.35);
-    }
+    .logo { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #090704; background: linear-gradient(135deg, var(--gold-hi), var(--gold), var(--gold-lo)); }
     h1 { margin: 0; font-size: 17px; font-weight: 900; color: var(--gold-hi); }
     .sub { font-size: 11px; color: var(--muted); }
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      border: 1px solid var(--border); background: rgba(212,175,55,0.12);
-      color: var(--gold-hi); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700;
-    }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: rgba(212,175,55,0.12); color: var(--gold-hi); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button, select, input[type="number"], input[type="password"], input[type="url"], textarea {
-      font: inherit; color: var(--text);
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
-      position: relative; z-index: 2;
+      font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
     }
     button { padding: 9px 13px; font-size: 12px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
     button:active { transform: scale(0.98); }
-    .btn-gold {
-      background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--gold-hi));
-      color: #090704; border: none; font-weight: 900;
-      box-shadow: 0 6px 22px rgba(212,175,55,0.28);
-    }
+    .btn-gold { background: linear-gradient(90deg, var(--gold-lo), var(--gold), var(--gold-hi)); color: #090704; border: none; font-weight: 900; }
     .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 14px; }
     @media (min-width: 960px) { .grid { grid-template-columns: 7fr 5fr; } }
-    .card {
-      background: rgba(18,14,8,0.92); border: 1px solid var(--border);
-      border-radius: 22px; padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
-    }
-    .stage {
-      position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
-      border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center;
-    }
-    .stage.fullscreen {
-      position: fixed !important; inset: 0 !important; z-index: 9999 !important;
-      width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; border-radius: 0 !important;
-    }
+    .card { background: rgba(18,14,8,0.92); border: 1px solid var(--border); border-radius: 22px; padding: 14px; }
+    .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .stage.fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; width: 100vw !important; height: 100vh !important; aspect-ratio: auto !important; border-radius: 0 !important; }
     video { width: 100%; height: 100%; object-fit: contain; }
-    .cue-box {
-      position: absolute; z-index: 20; transform: translate(-50%, -50%);
-      max-width: 92%; padding: 8px 14px; border-radius: 12px; text-align: center;
-      font-weight: 800; line-height: 1.45; cursor: grab; user-select: none;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.98); touch-action: none;
-    }
+    .cue-box { position: absolute; z-index: 20; transform: translate(-50%, -50%); max-width: 92%; padding: 8px 14px; border-radius: 12px; text-align: center; font-weight: 800; line-height: 1.45; cursor: grab; user-select: none; touch-action: none; }
     .range { width: 100%; accent-color: var(--gold); margin: 10px 0; }
     .cues-list { max-height: 430px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
     .cue-item { border: 1px solid rgba(212,175,55,0.18); background: #17120a; border-radius: 14px; padding: 10px; cursor: pointer; }
@@ -90,16 +49,8 @@
     textarea { width: 100%; resize: none; padding: 8px; font-size: 12px; font-weight: 700; color: var(--gold-hi); background: #0b0804; margin-top: 6px; }
     .logs { max-height: 150px; overflow: auto; font-family: ui-monospace, monospace; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
     .log { background: #1a140a; padding: 6px 8px; border-radius: 8px; color: var(--muted); }
-    .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000;
-      background: #1a140b; border: 1px solid var(--gold-hi); color: var(--gold-hi);
-      padding: 8px 16px; border-radius: 14px; font-size: 12px; font-weight: 800; display: none;
-      pointer-events: none;
-    }
-    footer {
-      margin-top: 28px; border-top: 1px solid var(--border);
-      background: rgba(9,7,4,0.95); text-align: center; padding: 18px 12px;
-    }
+    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 10000; background: #1a140b; border: 1px solid var(--gold-hi); color: var(--gold-hi); padding: 8px 16px; border-radius: 14px; font-size: 12px; font-weight: 800; display: none; pointer-events: none; }
+    footer { margin-top: 28px; border-top: 1px solid var(--border); background: rgba(9,7,4,0.95); text-align: center; padding: 18px 12px; }
     .panel-box { margin-top: 12px; display: none; }
     .panel-box.open { display: block; }
   </style>
@@ -244,6 +195,9 @@
   <script>
     (function () {
       const $ = (id) => document.getElementById(id);
+      const video = $('video');
+      const stage = $('stage');
+      const overlay = $('cueOverlay');
 
       let mediaFile = null, mediaUrl = '', cues = [], mode = 'fusha', syncOffset = 0, cancelled = false;
       let pos = { x: 50, y: 88 }, fontSize = 22, bgOpacity = 80, fontColor = '#fef08a';
@@ -267,158 +221,6 @@
         logs.prepend(div);
       }
 
-      window.addEventListener('error', function (e) {
-        log('JS ERROR: ' + e.message + ' @ ' + e.lineno);
-      });
+      window.addEventListener('error', (e) => log('JS ERROR: ' + e.message + ' @ ' + e.lineno));
 
-      function formatDateAr(d) {
-        try {
-          return new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
-            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-          }).format(d);
-        } catch (_) {
-          return d.toISOString().slice(0, 10);
-        }
-      }
-
-      const dateStr = formatDateAr(new Date());
-      if ($('datePill')) $('datePill').textContent = dateStr;
-      if ($('footerDate')) $('footerDate').textContent = dateStr;
-
-      function fmtClock(sec) {
-        const t = Math.max(0, Math.floor(Number(sec) || 0));
-        const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
-        return h > 0
-          ? String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0')
-          : String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-      }
-
-      function fmtSrt(sec) {
-        const msTotal = Math.max(0, Math.round((Number(sec) || 0) * 1000));
-        const h = Math.floor(msTotal / 3600000), m = Math.floor((msTotal % 3600000) / 60000);
-        const s = Math.floor((msTotal % 60000) / 1000), ms = msTotal % 1000;
-        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ',' + String(ms).padStart(3, '0');
-      }
-
-      function parseTs(raw) {
-        const p = String(raw || '').trim().replace(',', '.').split(':').map(parseFloat);
-        if (p.some(Number.isNaN)) return 0;
-        return p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p.length === 2 ? p[0]*60 + p[1] : p[0] || 0;
-      }
-
-      function syncTranslateButtonLabel() {
-        const sel = $('modelSelect');
-        const btn = $('btnTranslate');
-        const stop = $('btnStop');
-        if (!sel || !btn) return;
-        if (!stop || stop.style.display === 'none') {
-          btn.textContent = 'بدء الترجمة (' + sel.value + ')';
-        }
-      }
-
-      try {
-        const savedKey = localStorage.getItem('aureum_key') || '';
-        const savedModel = localStorage.getItem('aureum_model') || 'gemini-2.5-flash';
-        const savedProxy = localStorage.getItem('aureum_proxy') || '';
-        if ($('apiKeyInput') && savedKey) $('apiKeyInput').value = savedKey;
-        if ($('modelSelect') && $('modelSelect').querySelector('option[value="' + savedModel + '"]')) {
-          $('modelSelect').value = savedModel;
-        }
-        if ($('proxyUrl')) $('proxyUrl').value = savedProxy;
-        syncTranslateButtonLabel();
-      } catch (_) {}
-
-      const video = $('video');
-
-      function renderCues() {
-        if ($('cueCount')) $('cueCount').textContent = cues.length + ' سطر';
-        const list = $('cuesList');
-        if (!list) return;
-        list.innerHTML = '';
-        if (!cues.length) {
-          list.innerHTML = '<div class="sub" style="text-align:center; padding:26px;">لا توجد أسطر ترجمة بعد.</div>';
-          return;
-        }
-        cues.forEach((c, i) => {
-          const item = document.createElement('div');
-          item.className = 'cue-item';
-          item.dataset.id = c.id;
-          item.onclick = () => { if (video) { video.currentTime = c.start; video.play().catch(() => {}); } };
-          item.innerHTML =
-            '<div style="font-family:monospace; font-size:11px; color:var(--muted);">' + fmtClock(c.start) + ' → ' + fmtClock(c.end) + '</div>' +
-            (c.originalText ? '<div dir="ltr" style="font-size:12px; color:var(--muted); margin-top:4px;">' + c.originalText + '</div>' : '');
-          const ta = document.createElement('textarea');
-          ta.rows = 2; ta.value = c.arabicText;
-          ta.onclick = (ev) => ev.stopPropagation();
-          ta.oninput = (ev) => { cues[i].arabicText = ev.target.value; };
-          item.appendChild(ta);
-          list.appendChild(item);
-        });
-      }
-
-      function applyCueStyle() {
-        const box = $('cueOverlay');
-        if (!box) return;
-        box.style.left = pos.x + '%';
-        box.style.top = pos.y + '%';
-        box.style.fontSize = fontSize + 'px';
-        box.style.color = fontColor;
-        box.style.backgroundColor = 'rgba(7,9,14,' + (bgOpacity / 100) + ')';
-      }
-
-      function fileToBase64(file) {
-        return new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
-          r.onerror = reject;
-          r.readAsDataURL(file);
-        });
-      }
-
-      async function callGemini(model, proxyUrl, apiKey, payload) {
-        if (proxyUrl) {
-          const res = await fetch(proxyUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model, ...payload })
-          });
-          if (!res.ok) throw new Error('خطأ من الوسيط (' + res.status + ')');
-          return res.json();
-        }
-        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
-          encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          throw new Error('خطأ Gemini (' + res.status + '): ' + errText.slice(0, 140));
-        }
-        return res.json();
-      }
-
-      async function startTranslate() {
-        if (!mediaFile) { toast('ارفع فيديو أو ملفاً صوتياً أولاً'); return; }
-        const model = $('modelSelect') ? $('modelSelect').value : 'gemini-2.5-flash';
-        const proxyUrl = $('proxyUrl') ? $('proxyUrl').value.trim() : '';
-        const apiKey = $('apiKeyInput') ? $('apiKeyInput').value.trim() : '';
-        if (!proxyUrl && !apiKey) {
-          $('settingsPanel')?.classList.add('open');
-          toast('أدخل مفتاح Gemini API أو ضع رابط وسيط Worker');
-          return;
-        }
-        cancelled = false;
-        if ($('btnStop')) $('btnStop').style.display = 'inline-block';
-        if ($('btnTranslate')) $('btnTranslate').disabled = true;
-        if ($('chunkBar')) $('chunkBar').textContent = 'جاري تجهيز الملف وإرساله إلى ' + model + '...';
-        log('بدء الترجمة باستخدام ' + model);
-
-        try {
-          const base64 = await fileToBase64(mediaFile);
-          const mimeType = mediaFile.type || 'video/mp4';
-          const styleHint = mode === 'fusha'
-            ? 'ترجم إلى العربية الفصحى السينمائية الدقيقة والواضحة.'
-            : 'ترجم حرفياً قدر الإمكان إلى العربية الفصحى.';
-          const prompt = styleHint + ' أعد النتيجة كقائمة JSON فقط: [{"start":0.0,"end":3
+      const dateStr = new Intl.Date
